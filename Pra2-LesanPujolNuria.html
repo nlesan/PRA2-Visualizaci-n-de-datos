@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>La Vivienda en España — Análisis 2015–2024</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg:#F5F0E8;--ink:#1A1208;--ink-soft:#4A3F30;
+    --accent:#C84B1A;--accent2:#2C5F8A;--accent3:#5A8F4A;--gold:#D4A832;
+    --card:#FFFDF7;--card-border:rgba(26,18,8,0.10);
+    --serif:'Playfair Display',Georgia,serif;--sans:'DM Sans',system-ui,sans-serif;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.65;overflow-x:hidden;text-align: justify;}
+  header{background:var(--ink);color:var(--bg);padding:80px 5% 70px;position:relative;overflow:hidden;}
+  header::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(-45deg,transparent,transparent 40px,rgba(255,255,255,0.02) 40px,rgba(255,255,255,0.02) 41px);}
+  .header-eyebrow{font-size:0.75rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);margin-bottom:16px;font-weight:600;}
+  header h1{font-family:var(--serif);font-size:clamp(2.4rem,6vw,5rem);font-weight:900;line-height:1.05;max-width:800px;margin-bottom:20px;}
+  header h1 em{color:var(--accent);font-style:normal;}
+  .header-sub{font-size:1.05rem;color:rgba(245,240,232,0.7);max-width:620px;line-height:1.7;font-weight:300;}
+  .header-meta{margin-top:40px;display:flex;gap:40px;flex-wrap:wrap;}
+  .header-stat{border-left:3px solid var(--accent);padding-left:16px;}
+  .header-stat .n{font-family:var(--serif);font-size:2rem;font-weight:700;color:#fff;line-height:1;display:block;}
+  .header-stat .l{font-size:0.75rem;letter-spacing:0.08em;text-transform:uppercase;color:rgba(245,240,232,0.5);font-weight:500;}
+  nav{background:var(--card);border-bottom:1px solid var(--card-border);padding:0 5%;position:sticky;top:0;z-index:100;display:flex;gap:0;overflow-x:auto;}
+  nav a{padding:18px 20px;text-decoration:none;color:var(--ink-soft);font-size:0.82rem;letter-spacing:0.05em;text-transform:uppercase;font-weight:600;white-space:nowrap;border-bottom:3px solid transparent;transition:all 0.2s;}
+  nav a:hover{color:var(--accent);border-bottom-color:var(--accent);}
+  main{max-width:1200px;margin:0 auto;padding:0 5%;}
+  .section{padding:80px 0;border-bottom:1px solid var(--card-border);}
+  .section:last-child{border-bottom:none;}
+  .section-num{font-family:var(--serif);font-size:4rem;font-weight:900;color:rgba(26,18,8,0.06);line-height:1;margin-bottom:-20px;display:block;}
+  .section-title{font-family:var(--serif);font-size:clamp(1.6rem,3vw,2.4rem);font-weight:700;line-height:1.2;margin-bottom:10px;}
+  .section-subtitle{color:var(--ink-soft);font-size:1rem;font-weight:300;max-width:600px;margin-bottom:40px;}
+  .card-grid{display:grid;gap:20px;}
+  .card-grid-3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));}
+  .card{background:var(--card);border:1px solid var(--card-border);border-radius:12px;padding:28px;position:relative;overflow:hidden;}
+  .card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--accent);}
+  .card.blue::before{background:var(--accent2);}
+  .card.green::before{background:var(--accent3);}
+  .card.gold::before{background:var(--gold);}
+  .card-label{font-size:0.72rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--ink-soft);font-weight:600;margin-bottom:8px;display:block;}
+  .card-value{font-family:var(--serif);font-size:2.2rem;font-weight:700;line-height:1;color:var(--ink);}
+  .card-delta{display:inline-block;margin-top:6px;font-size:0.85rem;font-weight:600;padding:2px 8px;border-radius:20px;}
+  .delta-up{background:rgba(200,75,26,0.1);color:var(--accent);}
+  .delta-mid{background:rgba(212,168,50,0.1);color:var(--gold);}
+  .delta-down{background:rgba(90,143,74,0.1);color:var(--accent3);}
+  .card-desc{margin-top:10px;font-size:0.88rem;color:var(--ink-soft);line-height:1.5;}
+  .chart-wrap{background:var(--card);border:1px solid var(--card-border);border-radius:12px;padding:32px;margin-top:28px;position:relative;}
+  .chart-wrap canvas{max-height:360px;}
+  .chart-title{font-family:var(--serif);font-size:1.1rem;font-weight:700;margin-bottom:6px;}
+  .chart-desc{font-size:0.82rem;color:var(--ink-soft);margin-bottom:24px;}
+  .insight{background:var(--ink);color:var(--bg);border-radius:12px;padding:32px 36px;margin-top:28px;position:relative;overflow:hidden;}
+  .insight::before{content:'"';font-family:var(--serif);font-size:12rem;position:absolute;top:-40px;right:20px;color:rgba(255,255,255,0.04);line-height:1;}
+  .insight-label{font-size:0.7rem;letter-spacing:0.18em;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:10px;}
+  .insight p{font-size:1.05rem;font-weight:300;line-height:1.8;max-width:700px;}
+  .insight p strong{color:#fff;font-weight:600;}
+  .bar-list{display:flex;flex-direction:column;gap:10px;margin-top:24px;}
+  .bar-item{display:flex;align-items:center;gap:12px;}
+  .bar-item-label{font-size:0.82rem;font-weight:600;color:var(--ink);width:160px;flex-shrink:0;text-align:right;}
+  .bar-track{flex:1;background:rgba(26,18,8,0.07);border-radius:4px;height:22px;overflow:hidden;}
+  .bar-fill{height:100%;border-radius:4px;background:var(--accent);display:flex;align-items:center;padding-left:8px;min-width:40px;}
+  .bar-fill.b2{background:var(--accent2);}
+  .bar-fill.b3{background:var(--accent3);}
+  .bar-fill.b4{background:var(--gold);}
+  .bar-val{font-size:0.75rem;font-weight:700;color:rgba(255,255,255,0.9);white-space:nowrap;}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:24px;}
+  @media(max-width:720px){.two-col{grid-template-columns:1fr;}}
+  .story-block{margin-top:48px;}
+  .story-kicker{font-size:0.72rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:8px;}
+  .story-title{font-family:var(--serif);font-size:1.35rem;font-weight:700;line-height:1.25;margin-bottom:8px;}
+  .story-copy{color:var(--ink-soft);font-size:0.95rem;max-width:760px;margin-bottom:18px;}
+  .mini-note{background:rgba(26,18,8,0.045);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:16px 18px;color:var(--ink-soft);font-size:0.9rem;margin-top:18px;}
+  .chart-legend-phases{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:16px;}
+  .phase-pill{display:inline-flex;align-items:center;gap:6px;font-size:0.76rem;font-weight:600;}
+  .phase-pill-dot{width:10px;height:10px;border-radius:2px;flex-shrink:0;}
+  footer{background:var(--ink);color:rgba(245,240,232,0.5);padding:40px 5%;font-size:0.82rem;line-height:1.8;}
+  footer strong{color:rgba(245,240,232,0.8);}
+  .law-marker{display:inline-block;background:var(--accent);color:#fff;font-size:0.68rem;font-weight:700;letter-spacing:0.05em;padding:2px 7px;border-radius:3px;text-transform:uppercase;vertical-align:middle;margin-left:4px;}
+  .controls-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px;}
+  .controls-row label{font-size:0.78rem;font-weight:600;color:var(--ink-soft);letter-spacing:0.04em;}
+  select{font-family:var(--sans);background:var(--card);border:1px solid rgba(26,18,8,0.18);color:var(--ink);padding:6px 10px;border-radius:6px;font-size:0.82rem;cursor:pointer;}
+  .source-badge{display:inline-block;background:rgba(44,95,138,0.1);color:var(--accent2);font-size:0.68rem;font-weight:700;letter-spacing:0.08em;padding:2px 8px;border-radius:3px;text-transform:uppercase;vertical-align:middle;margin-left:6px;}
+
+  /* Scatter tooltip */
+  .scatter-tooltip{position:absolute;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:8px;font-size:0.78rem;line-height:1.6;pointer-events:none;opacity:0;transition:opacity 0.15s;white-space:nowrap;z-index:50;}
+  .scatter-tooltip strong{color:var(--gold);}
+  .scatter-wrap{position:relative;}
+
+  /* Waffle chart */
+  .waffle-grid{display:flex;flex-wrap:wrap;gap:3px;margin:16px 0;}
+  .waffle-cell{width:18px;height:18px;border-radius:3px;}
+  .waffle-legend{display:flex;gap:20px;flex-wrap:wrap;margin-top:12px;}
+  .waffle-leg-item{display:flex;align-items:center;gap:7px;font-size:0.8rem;color:var(--ink-soft);}
+  .waffle-leg-dot{width:14px;height:14px;border-radius:3px;flex-shrink:0;}
+
+  /* Beeswarm dot */
+  .beeswarm-wrap{overflow-x:auto;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-eyebrow">Análisis del Mercado Inmobiliario Español · 2015–2024</div>
+  <h1>La vivienda en España:<br><em>precios, rentas del hogar y esfuerzo económico</em></h1>
+  <p class="header-sub">En una década donde los precios crecen más rápido que las rentas ha convertido el acceso a la vivenda en una brecha cada vez más profunda. La Ley de Vivienda llegó en el 2023 con el fin de poner fin a esta situación. </p>
+  <div class="header-meta">
+    <div class="header-stat"><span class="n" id="hKpi1">—</span><span class="l">Incremento IPV 2015–2024</span></div>
+    <div class="header-stat"><span class="n" id="hKpi2">—</span><span class="l">Alquiler nuevo contrato 2024</span></div>
+    <div class="header-stat"><span class="n" id="hKpi3">—</span><span class="l">Renta media hogar 2023</span></div>
+    <div class="header-stat"><span class="n" id="hKpi4">—</span><span class="l">Brecha nuevo vs existente</span></div>
+  </div>
+</header>
+
+<nav>
+  <a href="#pre-ley">I. Antes de la Ley</a>
+  <a href="#fotografia">II. Punto de situación en el 2023</a>
+  <a href="#idealista">III. El mercado por dentro</a>
+  <a href="#post-ley">IV. Impacto de la Ley</a>
+  <a href="#conclusiones">V. Qué nos dice todo esto</a>
+</nav>
+
+<main>
+
+<!-- =========================================================
+     SECCIÓN 1
+ ========================================================= -->
+<section class="section" id="pre-ley">
+  <span class="section-num">01</span>
+  <h2 class="section-title">Antes de la Ley:<br>el acceso ya era casi imposible</h2>
+  <p class="section-subtitle">Antes de medir el impacto de la Ley de vivienda, hay que ver el punto de partida, entre el 2015 y 2022. Los precios de compra crecían con más fuerza que las rentas de los hogares. </p>
+
+  <div class="story-block">
+    <div class="story-kicker">1.1 · El precio de compra sube de forma sostenida</div>
+    <h3 class="story-title">Evolución temporal creciente</h3>
+    <p class="story-copy">Desde 2015, el IPV ha seguido una tendencia creciente. </p>
+    <div class="chart-wrap">
+      <div class="chart-title">Índice de Precios de Vivienda (IPV) — 2015–2025</div>
+      <div class="chart-desc">Base 100 = 2015 (T4). Las bandas sombreadas delimitan tres subperiodos. Fuente: INE / Ministerio de Vivienda.</div>
+      
+        <div class="mini-note" style="margin-bottom:22px;">
+            <strong>Lectura: </strong> la crisis de acceso no nace en 2023. El IPV ya subía de forma sostenida antes de la Ley y, desde 2020, la vivienda nueva empieza a separarse con claridad del resto del mercado.
+        </div>
+
+      <div class="controls-row">
+        <label>Ámbito territorial:</label>
+        <select id="ipvMainSelect"><option value="Nacional" selected>España (nacional)</option></select>
+      </div>
+      <canvas id="ipvChart"></canvas>
+    </div>
+    <div class="card-grid card-grid-3" style="margin-top:24px;">
+      <div class="card"><span class="card-label">2015–2019 · Recuperación</span><div class="card-value" style="font-size:1.3rem;">Subida ordenada</div><p class="card-desc">Las tres series avanzan en paralelo. El mercado se recupera sin grandes divergencias internas.</p></div>
+      <div class="card" style="border-top-color:var(--accent);"><span class="card-label" style="color:var(--accent);">2020–2022 · Cambio de ritmo</span><div class="card-value" style="font-size:1.3rem;">Vivienda nueva crece más</div><p class="card-desc">La pandemia no frena la tendencia. La vivienda nueva empieza a separarse del resto del mercado.</p></div>
+      <div class="card blue"><span class="card-label">2023–2025 · Tensión abierta</span><div class="card-value" style="font-size:1.3rem;">Divergencia máxima</div><p class="card-desc">La pendiente se acelera y la presión alcanza también a la segunda mano.</p></div>
+    </div>
+  </div>
+
+  <div class="story-block">
+    <div class="story-kicker">1.2 · La vivienda nueva lidera la ruptura</div>
+    <h3 class="story-title">Un indicador de tensión estructural en la oferta</h3>
+    <div class="card-grid card-grid-3" style="margin-top:20px;">
+      <div class="card"><span class="card-label">IPV General 2024 vs 2015</span><div class="card-value" id="kpiIpvGen">—</div><div class="card-delta delta-up">↑ Acumulado</div></div>
+      <div class="card blue"><span class="card-label">Vivienda Nueva 2024 vs 2015</span><div class="card-value" id="kpiIpvNueva">—</div><div class="card-delta delta-up" style="background:rgba(44,95,138,0.1);color:var(--accent2);">↑ Acumulado</div></div>
+      <div class="card gold"><span class="card-label">Brecha nueva vs segunda mano 2024</span><div class="card-value" id="kpiBrechaNuevaSec">—</div><div class="card-delta delta-mid">Diferencial de índice</div></div>
+    </div>
+  </div>
+
+  <div class="story-block">
+    <div class="story-kicker">1.3 · Las rentas no acompañan al mismo ritmo</div>
+    <h3 class="story-title">¿Suben igual los ingresos de los hogares?</h3>
+    <p class="story-copy">Una vez se ha visto que los precios suben, hay que ver si también lo hacen los ingresos. Los datos del INE muestran una mejora gradual de las rentas, pero muy por debajo del ritmo de la vivienda.</p>
+    <div class="chart-wrap">
+      <div class="chart-title">Renta neta media por hogar — España</div>
+      <div class="chart-desc">Datos disponibles 2021–2023. Fuente: INE, Atlas de Distribución de Renta de los Hogares.</div>
+    
+      <canvas id="rentaChart"></canvas>
+    </div>
+    <div class="mini-note" style="border-left-color:var(--gold);">Entre 2021 y 2023 la renta media por hogar creció de <strong id="rentaFrom">—</strong> a <strong id="rentaTo">—</strong>. El IPV general pasó de <strong id="ipvFrom">—</strong> a <strong id="ipvTo">—</strong> puntos: la vivienda sube más rápido que lo que ganan quienes la necesitan.</div>
+
+  </div>
+
+  <div class="insight" style="margin-top:36px;">
+    <div class="insight-label">Conclusión I · ¿La crisis de acceso empieza con la Ley de Vivienda?</div>
+    <p id="insight1Text">Respuesta</p>
+  </div>
+
+  <div class="story-block">
+    <h3 class="story-title">Una crisis que se traslada al alquiler</h3>
+    <p class="story-copy">Con unos precios de compra imposibles para muchos hogares, la presión se traslada al alquiler. El IPVA distingue contratos existentes de nuevos contratos, donde se concentra la mayor tensión.</p>
+    <div class="chart-wrap">
+      <div class="chart-title">IPVA — Alquiler por tipo de contrato (2021–2024)</div>
+      <div class="chart-desc">Índice base 100 = 2021.</div>
+      <canvas id="ipvaChart"></canvas>
+    </div>
+    <div class="mini-note" style="border-left-color:var(--accent);">La tensión del alquiler se concentra sobre todo en los nuevos contratos. Mientras los contratos existentes crecen poco, los nuevos contratos de alquiler encarecen mucho más rápido entre 2021 y 2024. </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     SECCIÓN 2
+========================================================= -->
+<section class="section" id="fotografia">
+  <span class="section-num">02</span>
+
+  <h2 class="section-title">Punto de situación del 2023:<br>¿dónde cuesta más acceder?</h2>
+
+  <p class="section-subtitle">
+    La presión sobre la vivienda no depende solo del precio. También depende de la renta disponible. El esfuerzo relativo permite ver dónde el acceso pesa más sobre los hogares. 
+  </p>
+
+  <!-- 2.1 RENTA -->
+  <div class="story-block">
+    <div class="story-kicker">2.1 · Punto de partida</div>
+    <h3 class="story-title">La renta disponible no es igual en todo el territorio</h3>
+    <p class="story-copy">
+      El esfuerzo de acceso no depende solo del precio de la vivienda. Una misma subida tiene efectos distintos según la renta disponible de cada hogar. Por eso, antes de calcular el esfuerzo relativo, conviene observar dónde los hogares disponen de más o menos ingresos.
+    </p>
+
+    <div class="chart-wrap">
+      <div class="chart-title">Renta neta media por hogar en 2023 — Por comunidad autónoma</div>
+      <div class="chart-desc">Datos del Atlas de Distribución de Renta de los Hogares (INE 2023).</div>
+      <div class="bar-list" id="rentaBarList"></div>
+    </div>
+  </div>
+
+  <!-- 2.2 ESFUERZO -->
+  <div class="story-block">
+    <div class="story-kicker">2.2 · Precio frente a renta</div>
+    <h3 class="story-title">El esfuerzo relativo muestra dónde se concentra la presión</h3>
+    <p class="story-copy">
+      Para comparar territorios, se calcula un indicador de esfuerzo relativo: el IPV de cada comunidad dividido entre su renta neta media por hogar. Un valor más alto indica que el precio de la vivienda pesa más sobre la capacidad económica de los hogares.
+    </p>
+
+    <div class="chart-wrap">
+      <div class="chart-title">Esfuerzo relativo de acceso a la vivienda por CCAA (2023)</div>
+      <div class="chart-desc">
+        Ratio: IPV 2023 ÷ renta media hogar 2023 × 10.000. Mayor valor = mayor dificultad relativa de acceso. La línea roja marca la media nacional.
+      </div>
+
+      <div class="controls-row">
+        <label>Mostrar:</label>
+        <select id="lollTopN">
+          <option value="5">Top 5</option>
+          <option value="10">Top 10</option>
+          <option value="15">Top 15</option>
+          <option value="0" selected>Todas (17)</option>
+        </select>
+
+        <label style="margin-left:12px;">Ordenar:</label>
+        <select id="lollOrder">
+          <option value="desc" selected>Mayor a menor esfuerzo</option>
+          <option value="asc">Menor a mayor esfuerzo</option>
+        </select>
+      </div>
+
+      <div id="lollipopChart"></div>
+    </div>
+  </div>
+
+  <!-- 2.3 KPIs -->
+  <div class="card-grid card-grid-3" style="margin-top:28px;margin-bottom:28px;">
+    <div class="card">
+      <span class="card-label">Renta media hogar 2023 (Nacional)</span>
+      <div class="card-value" id="kpiRentaNac">—</div>
+      <div class="card-delta delta-up">↑ vs 2022</div>
+    </div>
+
+    <div class="card blue">
+      <span class="card-label">CCAA con mayor esfuerzo</span>
+      <div class="card-value" id="kpiMaxEsfuerzo">—</div>
+      <div class="card-delta delta-up" style="background:rgba(44,95,138,0.1);color:var(--accent2);">Ratio más alto</div>
+    </div>
+
+    <div class="card gold">
+      <span class="card-label">CCAA con menor esfuerzo</span>
+      <div class="card-value" id="kpiMinEsfuerzo">—</div>
+      <div class="card-delta delta-down" style="background:rgba(90,143,74,0.1);color:var(--accent3);">Ratio más bajo</div>
+    </div>
+  </div>
+
+  <!-- 2.4 CONCLUSIÓN -->
+  <div class="insight">
+    <div class="insight-label">Conclusión II · ¿La crisis de acceso afecta igual en todo el territorio?</div>
+    <p id="insight2Text">Cargando datos…</p>
+  </div>
+
+  <!-- 2.5 LINK ANDALUCIA -->
+  <div class="story-block" style="margin-top:36px;">
+    <div class="story-kicker">Zoom territorial · Andalucía</div>
+    <h3 class="story-title">Comunidad autónoma donde más pesa el acceso</h3>
+    <p class="story-copy">
+      Andalucía aparece como uno de los territorios donde el esfuerzo relativo es más alto. Por eso, analizaremos algunos anuncios concretos de Sevilla, Cádiz y Huelva para ver la realidad del mercado immobiliario.
+    </p>
+  </div>
+
+</section>
+<!-- =========================================================
+     SECCIÓN 3 — Spanish Housing Dataset 2023
+========================================================= -->
+<section class="section" id="idealista">
+  <span class="section-num">03</span>
+  <h2 class="section-title">El mercado por dentro:<br>¿Qué encarece realmente una vivienda? <span class="source-badge">Spanish Housing Dataset 2023</span></h2>
+  <p class="section-subtitle">Después de ver dónde es más complicado el acceso, con este nivel de análisis más concreto se puede observar que el precio no solo depende de los metros cuadrados de las viviendas, sinó que también hay que ver la ubicación, tipología y atributos asociados a aquellos mercados urbanos más tensionados. </p>
+  <div class="card-grid card-grid-3" style="margin-bottom:32px;">
+    <div class="card"><span class="card-label">Precio mediano</span><div class="card-value">115.000 €</div><div class="card-delta delta-mid">3.792 anuncios</div><p class="card-desc">Precio mediano de venta en los anuncios de Sevilla, Cádiz y Huelva.</p></div>
+    <div class="card blue"><span class="card-label">Precio mediano €/m²</span><div class="card-value">849 €/m²</div><div class="card-delta delta-up" style="background:rgba(44,95,138,0.1);color:var(--accent2);">Mediana provincial</div><p class="card-desc">Sevilla: 952 · Cádiz: 837 · Huelva: 575 €/m²</p></div>
+    <div class="card gold"><span class="card-label">Característica más valiosa</span><div class="card-value">Ascensor</div><div class="card-delta delta-up">+95% sobre mediana</div><p class="card-desc">Marca el diferencial más alto en precio por m², correlacionado con pisos urbanos.</p></div>
+  </div>
+
+  <!-- 3.1 BEESWARM -->
+  <div class="story-block">
+    <div class="story-kicker">3.1 · Precio por característica</div>
+    <h3 class="story-title">¿Cómo un atributo puede encarecer una vivienda?</h3>
+    <p class="story-copy">En este gráfico de burbujas, el eje horizontal muestra el sobreprecio en €/m² que el mercado asigna a cada atributo. El tamaño del círculo refleja qué porcentaje de anuncios declara tenerlo: los grandes son habituales, los pequeños son raros. El color indica la magnitud del impacto.</p>
+    <div class="chart-wrap scatter-wrap">
+      <div class="chart-title">Sobreprecio por característica (€/m²)</div>
+      <div class="chart-desc">Eje X: diferencia en precio mediano por m² (€) entre viviendas con y sin la característica. Tamaño: % de anuncios que la tienen. Fuente: Spanish Housing Dataset 2023, 3.792 anuncios.</div>
+      <div id="featureBubbleChart"></div>
+      <div class="scatter-tooltip" id="featureTip"></div>
+    </div>
+    <div class="mini-note">El ascensor destaca por ser un elemento caro, pero no lo es por si solo. Éste, está relacionado con pisos en altura en núcleos urbanos, que son los más caros por metro cuádrado. La chimenea es negativa porque en Andalucía está sobretodo en casas rurales de interior, donde los precios son más bajos.</div>
+  </div>
+
+  <!-- 3.2 SCATTER-->
+  <div class="story-block">
+    <div class="story-kicker">3.2 · Precio y volumen por tipo de vivienda</div>
+    <h3 class="story-title">¿Qué tipos de vivienda dominan el mercado y a qué precio?</h3>
+    <p class="story-copy">Este scatter cruza el precio mediano por m² de cada tipología con el volumen de anuncios que representa. El ático es el más caro pero el menos frecuente. El piso domina el mercado en volumen y se mantiene en precio alto. La casa de pueblo es barata y abundante.</p>
+    <div class="chart-wrap">
+      <div class="chart-title">Precio €/m² vs volumen de anuncios por tipología</div>
+      <div class="chart-desc">Cada punto es un tipo de vivienda. Eje X: precio mediano €/m². Eje Y: número de anuncios en la muestra. Fuente: Spanish Housing Dataset 2023.</div>
+      <div style="position:relative;height:340px;"><canvas id="typeScatter"></canvas></div>
+    </div>
+  </div>
+
+  <!-- 3.3 WAFFLE -->
+  <div class="story-block">
+    <div class="story-kicker">3.3 · Composición de la muestra</div>
+    <h3 class="story-title">Sevilla concentra dos de cada tres anuncios</h3>
+    <p class="story-copy">El waffle chart muestra la distribución de los 3.792 anuncios entre las tres provincias. Cada cuadrado representa aproximadamente el 1% de la muestra. La concentración en Sevilla (65%) explica por qué el precio mediano conjunto es más cercano al sevillano que al de Huelva o Cádiz.</p>
+    <div class="chart-wrap">
+      <div class="chart-title">Distribución de anuncios por provincia (cada cuadrado ≈ 1%)</div>
+      <div class="chart-desc">Total: 3.792 anuncios. Fuente: Spanish Housing Dataset 2023.</div>
+      <div class="waffle-grid" id="waffleChart"></div>
+      <div class="waffle-legend">
+        <div class="waffle-leg-item"><div class="waffle-leg-dot" style="background:#C84B1A;"></div>Sevilla — 65% (2.467 anuncios) · mediana 952 €/m²</div>
+        <div class="waffle-leg-item"><div class="waffle-leg-dot" style="background:#D4A832;"></div>Cádiz — 20% (756 anuncios) · mediana 837 €/m²</div>
+        <div class="waffle-leg-item"><div class="waffle-leg-dot" style="background:#2C5F8A;"></div>Huelva — 15% (569 anuncios) · mediana 575 €/m²</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="insight">
+    <div class="insight-label">Conclusión III · ¿Qué encarece realmente una vivienda?</div>
+    <p>Los datos de Sevilla, Cádiz y Huelva muestran que las características con mayor prima en €/m^2 son aquellas que suelen estar asociadas a viviendas urbanas, mejor localizadas o más escasas. El <strong>ascensor</strong>, seguido de la <strong>piscina</strong>, los <strong>armarios empotrados</strong> o el <strong>aire acondicionado</strong> hace que suban más los precios. El mercado al final paga no solo los metroso cuadrados, sino que también las comodidades como la localización o señales de calidad.  </p>
+  </div>
+</section>
+
+<!-- =========================================================
+     SECCIÓN 4
+========================================================= -->
+<section class="section" id="post-ley">
+  <span class="section-num">04</span>
+  <h2 class="section-title">La Ley de Vivienda de 2023 <span class="law-marker">mayo 2023</span><br>¿Qué cambió en los precios?</h2>
+  <p class="section-subtitle">La Ley 12/2023 entró en vigor en mayo de 2023. Los datos de 2024 permiten observar qué ocurrió después: los contratos existentes crecieron de forma más contenida, mientras que los nuevos contratos aceleraron con más fuerza.</p>
+
+  <div class="two-col">
+    <div class="chart-wrap" style="margin-top:0">
+      <div class="chart-title">Variación anual del alquiler, antes y después de la Ley</div>
+      <div class="chart-desc">Evolución de la variación anual del alquiler entre 2021 y 2024 por tipo de contrato.</div>
+      <div style="position:relative;height:360px;">
+        <canvas id="slopeChart"></canvas>
+    </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      <div class="card"><span class="card-label">Nuevo contrato · Var. 2024</span><div class="card-value" id="kpiNuevo24">—</div><div class="card-delta delta-up">↑ Sube en 2024</div><p class="card-desc">Los contratos nuevos aceleraron significativamente el año posterior a la ley.</p></div>
+      <div class="card blue"><span class="card-label">Contrato existente · Var. 2024</span><div class="card-value" id="kpiExist24">—</div><div class="card-delta delta-mid" style="background:rgba(44,95,138,0.1);color:var(--accent2);">→ Contenido</div><p class="card-desc">Los contratos vigentes se mantienen más estables.</p></div>
+      <div class="card green"><span class="card-label">Brecha nuevo vs. existente 2024</span><div class="card-value" id="kpiBrecha24">—</div><div class="card-delta delta-up">Diferencial en puntos</div><p class="card-desc">La mayor brecha registrada (2021–2024).</p></div>
+    </div>
+  </div>
+
+  <!-- SCATTER: IPVA vs Renta per cápita por provincia -->
+  <div class="story-block">
+    <div class="story-kicker">4.1 · Dónde más duele: alquiler alto y renta baja</div>
+    <h3 class="story-title">Variación del alquiler nuevo vs renta disponible por provincia</h3>
+    <p class="story-copy">Este scatter identifica las provincias en el cuadrante problemático: alta subida del alquiler nuevo en 2024 con renta por persona por debajo de la media nacional. Las que quedan arriba a la izquierda combinan la peor subida de alquiler con los menores ingresos.</p>
+    <div class="chart-wrap scatter-wrap" style="position:relative;">
+      <div class="chart-title">IPVA nuevo contrato 2024 (%) vs renta neta media por persona 2023 (€)</div>
+      <div class="chart-desc">
+        La línea discontinua vertical marca la media nacional de renta (15.036 €). La horizontal marca la media de variación del alquiler. Hover sobre cada punto para ver los datos.
+        </div>
+
+        <div class="controls-row">
+        <label>Provincia:</label>
+        <select id="scatterProvSelect">
+            <option value="__all__" selected>Todas las provincias</option>
+            <option value="__top_left__">Solo cuadrante crítico</option>
+        </select>
+        </div>
+
+        <div id="scatterChart" style="position:relative;"></div>
+        <div class="scatter-tooltip" id="scatterTip"></div>
+    </div>
+  </div>
+
+  <div class="insight">
+    <div class="insight-label">Conclusión IV · ¿La Ley de Vivienda contuvo el alquiler o encareció la entrada al mercado?</div>
+    <p id="insight3Text">Cargando datos…</p>
+  </div>
+
+</section>
+
+<!-- =========================================================
+     SECCIÓN 5
+========================================================= -->
+<section class="section" id="conclusiones">
+  <span class="section-num">05</span>
+  <h2 class="section-title">Conclusiones del análisis</h2>
+  <p class="section-subtitle">Una síntesis de los cuatro hallazgos principales del informe.</p>
+  <div class="card-grid card-grid-3" style="gap:24px;" id="conclusionCards"></div>
+  <div class="insight" style="margin-top:40px;">
+    <div class="insight-label">Conclusión final</div>
+    <p>La vivienda en España no se ha encarecido solo porque suban los precios. Se ha encarecido porque los precios, las rentas, la oferta y la regulación se mueven a ritmos distintos. La brecha ya no está solo entre comprar y no comprar, sino entre quienes ya están dentro del mercado y quienes intentan entrar.</p>
+  </div>
+</section>
+
+</main>
+<footer>
+  <strong>La Vivienda en España — Análisis 2015–2024</strong><br>
+  Fuentes: INE (IPV, IPVA, Renta hogares españoles), Spanish Housing Dataset (2023).
+</footer>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+const RAW_IPV = {"Nacional":{"General":{"2025":186.75,"2024":165.433,"2023":148.69,"2022":142.666,"2021":135.291,"2020":127.179,"2019":125.32,"2018":120.954,"2017":113.457,"2016":105.848,"2015":101.305},"Vivienda nueva":{"2025":211.73,"2024":190.368,"2023":169.581,"2022":157.801,"2021":148.64,"2020":140.144,"2019":129.523,"2018":123.044,"2017":113.902,"2016":106.098,"2015":101.678},"Vivienda segunda mano":{"2025":182.853,"2024":161.605,"2023":145.467,"2022":140.353,"2021":133.292,"2020":125.222,"2019":124.72,"2018":120.656,"2017":113.384,"2016":105.803,"2015":101.241}},"01 Andalucía":{"General":{"2025":185.917,"2024":165.457,"2023":145.927,"2022":138.587,"2021":130.178,"2020":120.518,"2019":118.553,"2018":113.831,"2017":107.763,"2016":103.142,"2015":101.029},"Vivienda nueva":{"2025":226.633,"2024":203.521,"2023":173.254,"2022":164.477,"2021":151.316,"2020":140.672,"2019":128.593,"2018":120.724,"2017":112.82,"2016":106.75,"2015":102.005},"Vivienda segunda mano":{"2025":180.614,"2024":160.495,"2023":142.358,"2022":135.208,"2021":127.633,"2020":118.06,"2019":117.395,"2018":113.01,"2017":107.119,"2016":102.65,"2015":100.888}},"02 Aragón":{"General":{"2025":179.035,"2024":156.497,"2023":138.068,"2022":132.396,"2021":126.951,"2020":119.395,"2019":118.107,"2018":111.958,"2017":105.419,"2016":102.218,"2015":99.886},"Vivienda nueva":{"2025":187.936,"2024":170.95,"2023":149.775,"2022":138.293,"2021":131.674,"2020":122.344,"2019":118.626,"2018":112.875,"2017":105.046,"2016":102.896,"2015":99.401},"Vivienda segunda mano":{"2025":176.142,"2024":152.748,"2023":135.001,"2022":130.717,"2021":125.611,"2020":118.595,"2019":117.994,"2018":111.735,"2017":105.523,"2016":102.113,"2015":100.044}},"03 Asturias, Principado de":{"General":{"2025":167.186,"2024":146.765,"2023":131.352,"2022":126.946,"2021":121.34,"2020":114.305,"2019":112.223,"2018":107.6,"2017":104.111,"2016":101.654,"2015":99.712},"Vivienda nueva":{"2025":186.796,"2024":168.423,"2023":150.217,"2022":140.475,"2021":130.903,"2020":125.824,"2019":119.986,"2018":116.173,"2017":106.864,"2016":103.255,"2015":100.1},"Vivienda segunda mano":{"2025":164.483,"2024":143.714,"2023":128.693,"2022":124.963,"2021":120.03,"2020":112.672,"2019":111.059,"2018":106.324,"2017":103.627,"2016":101.321,"2015":99.614}},"04 Balears, Illes":{"General":{"2025":203.457,"2024":179.469,"2023":165.249,"2022":158.3,"2021":149.462,"2020":136.398,"2019":133.139,"2018":126.178,"2017":118.636,"2016":108.09,"2015":102.261},"Vivienda nueva":{"2025":232.614,"2024":210.289,"2023":190.5,"2022":171.05,"2021":160.667,"2020":150.176,"2019":134.602,"2018":123.082,"2017":115.688,"2016":105.05,"2015":102.053},"Vivienda segunda mano":{"2025":200.682,"2024":176.52,"2023":162.951,"2022":157.555,"2021":148.86,"2020":135.462,"2019":133.194,"2018":126.579,"2017":119.016,"2016":108.474,"2015":102.287}},"05 Canarias":{"General":{"2025":178.512,"2024":160.865,"2023":145.446,"2022":139.123,"2021":128.649,"2020":119.33,"2019":118.344,"2018":114.839,"2017":110.27,"2016":103.994,"2015":100.637},"Vivienda nueva":{"2025":201.012,"2024":183.331,"2023":161.845,"2022":154.026,"2021":138.677,"2020":129.426,"2019":122.894,"2018":120.384,"2017":113.712,"2016":106.697,"2015":101.313},"Vivienda segunda mano":{"2025":176.519,"2024":158.93,"2023":144.003,"2022":137.805,"2021":127.73,"2020":118.412,"2019":117.839,"2018":114.256,"2017":109.861,"2016":103.655,"2015":100.542}},"06 Cantabria":{"General":{"2025":183.432,"2024":161.488,"2023":144.492,"2022":138.485,"2021":127.541,"2020":118.424,"2019":117.029,"2018":114.568,"2017":107.841,"2016":103.263,"2015":100.895},"Vivienda nueva":{"2025":195.102,"2024":178.067,"2023":157.252,"2022":145.19,"2021":131.31,"2020":123.493,"2019":114.499,"2018":112.713,"2017":106.205,"2016":102.713,"2015":101.269},"Vivienda segunda mano":{"2025":181.682,"2024":159.21,"2023":142.752,"2022":137.641,"2021":127.087,"2020":117.742,"2019":117.494,"2018":114.927,"2017":108.16,"2016":103.383,"2015":100.795}},"07 Castilla y León":{"General":{"2025":166.611,"2024":144.488,"2023":130.679,"2022":126.291,"2021":121.361,"2020":115.164,"2019":113.657,"2018":108.253,"2017":103.363,"2016":101.056,"2015":100.28},"Vivienda nueva":{"2025":193.968,"2024":169.777,"2023":153.264,"2022":146.342,"2021":137.652,"2020":130.229,"2019":124.933,"2018":113.93,"2017":104.982,"2016":102.185,"2015":100.678},"Vivienda segunda mano":{"2025":162.883,"2024":140.977,"2023":127.558,"2022":123.577,"2021":119.239,"2020":113.209,"2019":112.178,"2018":107.454,"2017":103.07,"2016":100.83,"2015":100.193}},"08 Castilla - La Mancha":{"General":{"2025":148.275,"2024":131.455,"2023":120.963,"2022":118.496,"2021":113.907,"2020":109.532,"2019":108.241,"2018":105.067,"2017":100.939,"2016":100.508,"2015":100.497},"Vivienda nueva":{"2025":183.691,"2024":160.632,"2023":146.467,"2022":142.065,"2021":133.327,"2020":127.011,"2019":127.79,"2018":116.361,"2017":105.674,"2016":104.002,"2015":101.661},"Vivienda segunda mano":{"2025":142.094,"2024":126.298,"2023":116.412,"2022":114.214,"2021":110.319,"2020":106.271,"2019":104.674,"2018":102.84,"2017":99.81,"2016":99.614,"2015":100.18}},"09 Cataluña":{"General":{"2025":193.427,"2024":174.491,"2023":158.037,"2022":152.647,"2021":144.743,"2020":136.461,"2019":135.113,"2018":130.708,"2017":120.858,"2016":109.666,"2015":102.068},"Vivienda nueva":{"2025":219.623,"2024":199.354,"2023":181.233,"2022":167.994,"2021":158.624,"2020":151.748,"2019":137.426,"2018":131.023,"2017":119.185,"2016":108.294,"2015":102.82},"Vivienda segunda mano":{"2025":190.782,"2024":171.981,"2023":155.698,"2022":151.104,"2021":143.362,"2020":134.885,"2019":134.915,"2018":130.7,"2017":121.016,"2016":109.796,"2015":101.987}},"10 Comunitat Valenciana":{"General":{"2025":174.969,"2024":154.122,"2023":137.366,"2022":131.774,"2021":125.433,"2020":117.481,"2019":115.562,"2018":111.364,"2017":106.925,"2016":102.668,"2015":100.918},"Vivienda nueva":{"2025":200.631,"2024":181.877,"2023":160.568,"2022":150.293,"2021":140.864,"2020":131.53,"2019":125.446,"2018":121.225,"2017":111.364,"2016":105.23,"2015":101.505},"Vivienda segunda mano":{"2025":170.921,"2024":149.809,"2023":133.746,"2022":128.88,"2021":123.114,"2020":115.384,"2019":114.114,"2018":109.919,"2017":106.294,"2016":102.293,"2015":100.828}},"11 Extremadura":{"General":{"2025":145.386,"2024":128.07,"2023":117.381,"2022":114.85,"2021":111.719,"2020":106.508,"2019":106.046,"2018":103.768,"2017":101.075,"2016":100.885,"2015":100.094},"Vivienda nueva":{"2025":181.232,"2024":160.098,"2023":148.292,"2022":145.324,"2021":138.904,"2020":130.441,"2019":133.578,"2018":121.633,"2017":107.803,"2016":107.855,"2015":100.911},"Vivienda segunda mano":{"2025":142.747,"2024":125.723,"2023":115.142,"2022":112.648,"2021":109.692,"2020":104.693,"2019":103.989,"2018":102.225,"2017":100.061,"2016":99.853,"2015":99.944}},"12 Galicia":{"General":{"2025":167.197,"2024":146.552,"2023":132.57,"2022":128.172,"2021":122.678,"2020":114.833,"2019":113.514,"2018":109.235,"2017":104.973,"2016":102.027,"2015":99.954},"Vivienda nueva":{"2025":197.989,"2024":177.017,"2023":159.099,"2022":149.137,"2021":139.316,"2020":131.101,"2019":127.941,"2018":120.868,"2017":109.707,"2016":104.505,"2015":101.063},"Vivienda segunda mano":{"2025":161.841,"2024":141.429,"2023":128.05,"2022":124.425,"2021":119.625,"2020":111.891,"2019":110.786,"2018":106.909,"2017":103.774,"2016":101.282,"2015":99.587}},"13 Madrid, Comunidad de":{"General":{"2025":207.668,"2024":181.836,"2023":164.821,"2022":157.779,"2021":150.345,"2020":142.54,"2019":140.469,"2018":136.465,"2017":124.536,"2016":111.28,"2015":102.077},"Vivienda nueva":{"2025":221.544,"2024":197.306,"2023":180.926,"2022":164.81,"2021":158.308,"2020":148.875,"2019":135.334,"2018":128.818,"2017":120.128,"2016":108.611,"2015":102.032},"Vivienda segunda mano":{"2025":203.494,"2024":177.672,"2023":160.651,"2022":155.783,"2021":148.062,"2020":140.735,"2019":141.34,"2018":137.875,"2017":125.31,"2016":111.732,"2015":102.084}},"14 Murcia, Región de":{"General":{"2025":171.78,"2024":150.18,"2023":134.506,"2022":129.533,"2021":123.591,"2020":115.914,"2019":112.501,"2018":107.538,"2017":102.93,"2016":101.059,"2015":100.359},"Vivienda nueva":{"2025":208.906,"2024":185.959,"2023":165.316,"2022":157.926,"2021":147.422,"2020":137.4,"2019":127.612,"2018":116.677,"2017":108.465,"2016":105.402,"2015":101.242},"Vivienda segunda mano":{"2025":166.815,"2024":145.469,"2023":130.424,"2022":125.728,"2021":120.332,"2020":112.959,"2019":110.303,"2018":106.076,"2017":101.996,"2016":100.299,"2015":100.186}},"15 Navarra, Comunidad Foral de":{"General":{"2025":167.127,"2024":150.034,"2023":132.884,"2022":126.95,"2021":118.408,"2020":112.541,"2019":111.887,"2018":108.393,"2017":104.199,"2016":102.015,"2015":100.082},"Vivienda nueva":{"2025":186.286,"2024":172.467,"2023":147.75,"2022":136.246,"2021":125.628,"2020":122.451,"2019":117.597,"2018":114.826,"2017":105.883,"2016":102.874,"2015":100.371},"Vivienda segunda mano":{"2025":159.444,"2024":140.98,"2023":127.149,"2022":123.5,"2021":115.79,"2020":108.786,"2019":110.001,"2018":106.138,"2017":103.637,"2016":101.617,"2015":99.898}},"16 País Vasco":{"General":{"2025":170.638,"2024":151.915,"2023":137.252,"2022":132.132,"2021":125.938,"2020":120.831,"2019":118.272,"2018":114.884,"2017":109.377,"2016":102.124,"2015":100.953},"Vivienda nueva":{"2025":201.453,"2024":182.476,"2023":162.127,"2022":151.535,"2021":144.694,"2020":140.454,"2019":126.769,"2018":120.492,"2017":111.397,"2016":104.005,"2015":101.81},"Vivienda segunda mano":{"2025":164.266,"2024":145.77,"2023":132.191,"2022":128.065,"2021":122.002,"2020":116.67,"2019":116.38,"2018":113.512,"2017":108.794,"2016":101.582,"2015":100.679}},"17 Rioja, La":{"General":{"2025":173.261,"2024":151.397,"2023":135.324,"2022":130.212,"2021":123.528,"2020":117.347,"2019":116.161,"2018":110.987,"2017":105.228,"2016":101.551,"2015":101.198},"Vivienda nueva":{"2025":205.097,"2024":181.456,"2023":162.201,"2022":154.61,"2021":143.488,"2020":135.827,"2019":127.755,"2018":116.802,"2017":108.714,"2016":105.088,"2015":101.17},"Vivienda segunda mano":{"2025":170.007,"2024":148.02,"2023":132.303,"2022":127.504,"2021":121.27,"2020":115.239,"2019":114.693,"2018":110.033,"2017":104.506,"2016":100.834,"2015":101.205}},"18 Ceuta":{"General":{"2025":209.084,"2024":184.569,"2023":165.638,"2022":158.378,"2021":146.641,"2020":138.288,"2019":131.854,"2018":125.311,"2017":114.842,"2016":106.354,"2015":101.215},"Vivienda nueva":{},"Vivienda segunda mano":{}},"19 Melilla":{"General":{"2025":201.063,"2024":178.326,"2023":158.926,"2022":154.019,"2021":142.577,"2020":133.064,"2019":126.218,"2018":122.196,"2017":113.62,"2016":105.514,"2015":102.202},"Vivienda nueva":{},"Vivienda segunda mano":{}}};
+
+const IPVA_NAC = {"Total":{"index":{"2024":122.92,"2023":118.727,"2022":115.684,"2021":112.694},"var":{"2024":3.5,"2023":2.6,"2022":2.7,"2021":1.6}},"Nuevo contrato":{"index":{"2024":137.041,"2023":125.959,"2022":120.958,"2021":114.871},"var":{"2024":8.8,"2023":4.1,"2022":5.3,"2021":3.5}},"Contrato existente":{"index":{"2024":120.637,"2023":117.361,"2022":114.639,"2021":112.229},"var":{"2024":2.8,"2023":2.4,"2022":2.1,"2021":1.2}}};
+
+const RENTA = {"Total Nacional":{"hogar":{"2023":38326,"2022":35815,"2021":33881}},"Andalucía":{"hogar":{"2023":32378}},"Aragón":{"hogar":{"2023":37669}},"Asturias, Principado de":{"hogar":{"2023":35265}},"Balears, Illes":{"hogar":{"2023":44812}},"Canarias":{"hogar":{"2023":36370}},"Cantabria":{"hogar":{"2023":36412}},"Castilla y León":{"hogar":{"2023":34252}},"Castilla - La Mancha":{"hogar":{"2023":32764}},"Cataluña":{"hogar":{"2023":42671}},"Comunitat Valenciana":{"hogar":{"2023":34468}},"Extremadura":{"hogar":{"2023":28993}},"Galicia":{"hogar":{"2023":35262}},"Madrid, Comunidad de":{"hogar":{"2023":48806}},"Murcia, Región de":{"hogar":{"2023":34951}},"Navarra, Comunidad Foral de":{"hogar":{"2023":42714}},"País Vasco":{"hogar":{"2023":44728}},"Rioja, La":{"hogar":{"2023":35555}}};
+
+// SCATTER data: IPVA nuevo contrato 2024 vs renta per capita 2023
+const SCATTER_DATA = [
+  {prov:"Valencia",ipva:12.4,renta:14435},
+  {prov:"Málaga",ipva:11.0,renta:12950},
+  {prov:"Alicante",ipva:10.3,renta:12313},
+  {prov:"Castellón",ipva:10.2,renta:14029},
+  {prov:"Baleares",ipva:10.0,renta:16118},
+  {prov:"Granada",ipva:8.9,renta:12709},
+  {prov:"Guadalajara",ipva:9.8,renta:14689},
+  {prov:"Coruña",ipva:9.7,renta:15319},
+  {prov:"S.C. Tenerife",ipva:9.5,renta:13366},
+  {prov:"Cantabria",ipva:9.4,renta:15043},
+  {prov:"Lugo",ipva:9.3,renta:14316},
+  {prov:"Madrid",ipva:9.2,renta:18142},
+  {prov:"Toledo",ipva:9.0,renta:12422},
+  {prov:"Ávila",ipva:8.7,renta:13602},
+  {prov:"Pontevedra",ipva:8.4,renta:14137},
+  {prov:"Las Palmas",ipva:8.3,renta:13806},
+  {prov:"Segovia",ipva:8.3,renta:14949},
+  {prov:"Tarragona",ipva:8.3,renta:14559},
+  {prov:"Asturias",ipva:8.0,renta:15784},
+  {prov:"Zaragoza",ipva:8.0,renta:15650},
+  {prov:"Lleida",ipva:7.9,renta:14713},
+  {prov:"Cuenca",ipva:8.5,renta:12725},
+  {prov:"Murcia",ipva:7.7,renta:12446},
+  {prov:"Teruel",ipva:7.7,renta:14573},
+  {prov:"Rioja",ipva:7.7,renta:14827},
+  {prov:"Girona",ipva:7.6,renta:15130},
+  {prov:"Sevilla",ipva:7.6,renta:12964},
+  {prov:"Huesca",ipva:7.4,renta:15140},
+  {prov:"Cáceres",ipva:7.4,renta:12771},
+  {prov:"Ourense",ipva:7.4,renta:14049},
+  {prov:"Valladolid",ipva:7.4,renta:15590},
+  {prov:"Barcelona",ipva:7.4,renta:17062},
+  {prov:"Cádiz",ipva:7.1,renta:12335},
+  {prov:"Ciudad Real",ipva:7.1,renta:12529},
+  {prov:"Badajoz",ipva:7.0,renta:12068},
+  {prov:"Salamanca",ipva:7.0,renta:14583},
+  {prov:"Albacete",ipva:6.9,renta:13058},
+  {prov:"Zamora",ipva:6.9,renta:13897},
+  {prov:"Burgos",ipva:6.6,renta:15988},
+  {prov:"Jaén",ipva:6.2,renta:11847},
+  {prov:"Palencia",ipva:6.2,renta:15147},
+  {prov:"Soria",ipva:6.3,renta:15626},
+  {prov:"Huelva",ipva:6.0,renta:12008},
+  {prov:"Córdoba",ipva:5.7,renta:12386},
+  {prov:"Almería",ipva:7.3,renta:11543},
+  {prov:"León",ipva:7.2,renta:15110},
+  {prov:"Melilla",ipva:4.1,renta:13995},
+  {prov:"Ceuta",ipva:3.7,renta:14625},
+];
+
+const AVG_RENTA_PERS = 15036;
+const AVG_IPVA = 7.9;
+
+// Idealista features
+const FEATURES = [
+  {label:'Ascensor',diff:746,pct:95.0,have:14.5},
+  {label:'Piscina',diff:496,pct:62.5,have:25.3},
+  {label:'Armarios empotr.',diff:318,pct:41.9,have:43.7},
+  {label:'Aire acondicionado',diff:307,pct:40.4,have:40.7},
+  {label:'Jardín',diff:292,pct:36.0,have:27.5},
+  {label:'Terraza',diff:171,pct:21.8,have:50.1},
+  {label:'Balcón',diff:61,pct:7.3,have:12.9},
+  {label:'Trastero',diff:56,pct:6.8,have:39.5},
+  {label:'Chimenea',diff:-230,pct:-26.9,have:4.5},
+];
+const TYPES = [
+  {label:'Ático',m2:1812,n:49},
+  {label:'Piso',m2:1011,n:1262},
+  {label:'Dúplex',m2:1009,n:61},
+  {label:'Chalet adosado',m2:973,n:797},
+  {label:'Casa o chalet',m2:853,n:187},
+  {label:'Chalet pareado',m2:797,n:307},
+  {label:'Casa rural',m2:750,n:43},
+  {label:'C.o chalet ind.',m2:607,n:657},
+  {label:'Casa de pueblo',m2:535,n:398},
+];
+
+// CCAA maps
+const CCAA_MAP = {'01 Andalucía':'Andalucía','02 Aragón':'Aragón','03 Asturias, Principado de':'Asturias, Principado de','04 Balears, Illes':'Balears, Illes','05 Canarias':'Canarias','06 Cantabria':'Cantabria','07 Castilla y León':'Castilla y León','08 Castilla - La Mancha':'Castilla - La Mancha','09 Cataluña':'Cataluña','10 Comunitat Valenciana':'Comunitat Valenciana','11 Extremadura':'Extremadura','12 Galicia':'Galicia','13 Madrid, Comunidad de':'Madrid, Comunidad de','14 Murcia, Región de':'Murcia, Región de','15 Navarra, Comunidad Foral de':'Navarra, Comunidad Foral de','16 País Vasco':'País Vasco','17 Rioja, La':'Rioja, La'};
+const CCAA_SHORT = {'01 Andalucía':'Andalucía','02 Aragón':'Aragón','03 Asturias, Principado de':'Asturias','04 Balears, Illes':'Baleares','05 Canarias':'Canarias','06 Cantabria':'Cantabria','07 Castilla y León':'Cast. y León','08 Castilla - La Mancha':'Cast.-La Mancha','09 Cataluña':'Cataluña','10 Comunitat Valenciana':'C. Valenciana','11 Extremadura':'Extremadura','12 Galicia':'Galicia','13 Madrid, Comunidad de':'Madrid','14 Murcia, Región de':'Murcia','15 Navarra, Comunidad Foral de':'Navarra','16 País Vasco':'País Vasco','17 Rioja, La':'La Rioja'};
+
+// ============================================================
+// HELPERS
+// ============================================================
+const $=id=>document.getElementById(id);
+const fmt=(n,d=1)=>n!=null?(+n).toFixed(d):'—';
+const fmtEur=n=>n!=null?Math.round(+n).toLocaleString('es-ES')+' €':'—';
+const safe=v=>(v!=null&&!isNaN(+v))?+v:null;
+
+Chart.defaults.font.family="'DM Sans',system-ui,sans-serif";
+Chart.defaults.color='#4A3F30';
+Chart.defaults.plugins.legend.labels.boxWidth=14;
+const C={red:'#C84B1A',blue:'#2C5F8A',green:'#5A8F4A',gold:'#D4A832',ink:'#1A1208'};
+
+// ============================================================
+// COMPUTED
+// ============================================================
+const nac=RAW_IPV['Nacional']||{};
+const ipvGen=yr=>safe(nac['General']?.[yr]);
+const ipvNueva=yr=>safe(nac['Vivienda nueva']?.[yr]);
+const ipvSec=yr=>safe(nac['Vivienda segunda mano']?.[yr]);
+const ipvPct=(y1,y2,t='General')=>{const a=safe(nac[t]?.[y1]),b=safe(nac[t]?.[y2]);return(a&&b)?(b-a)/a*100:null;};
+const nuevoVar=yr=>safe(IPVA_NAC['Nuevo contrato']?.var?.[yr]);
+const existVar=yr=>safe(IPVA_NAC['Contrato existente']?.var?.[yr]);
+const totalVar=yr=>safe(IPVA_NAC['Total']?.var?.[yr]);
+const nuevoIdx=yr=>safe(IPVA_NAC['Nuevo contrato']?.index?.[yr]);
+const existIdx=yr=>safe(IPVA_NAC['Contrato existente']?.index?.[yr]);
+const totalIdx=yr=>safe(IPVA_NAC['Total']?.index?.[yr]);
+const rentaNac=yr=>safe(RENTA['Total Nacional']?.hogar?.[yr]);
+
+const esfuerzoData=Object.entries(CCAA_MAP).map(([ipvKey,rKey])=>{
+  const iv=safe(RAW_IPV[ipvKey]?.['General']?.[2023]);
+  const rv=safe(RENTA[rKey]?.hogar?.[2023]);
+  return{ipvKey,rKey,short:CCAA_SHORT[ipvKey],ipvVal:iv,rentaVal:rv,ratio:(iv&&rv)?iv/rv*10000:null};
+}).filter(x=>x.ratio).sort((a,b)=>b.ratio-a.ratio);
+const nacRatio=()=>{const iv=safe(nac['General']?.[2023]),rv=rentaNac(2023);return(iv&&rv)?iv/rv*10000:null;};
+
+const pctGen=ipvPct(2015,2024,'General');
+const pctNueva=ipvPct(2015,2024,'Vivienda nueva');
+const brecha24=(nuevoVar(2024)!=null&&existVar(2024)!=null)?nuevoVar(2024)-existVar(2024):null;
+
+// ============================================================
+// HEADER / KPIs
+// ============================================================
+$('hKpi1').textContent=pctGen?`+${fmt(pctGen)}%`:'—';
+$('hKpi2').textContent=nuevoVar(2024)?`+${fmt(nuevoVar(2024))}%`:'—';
+$('hKpi3').textContent=rentaNac(2023)?`${Math.round(rentaNac(2023)/1000)}k €`:'—';
+$('hKpi4').textContent=brecha24!=null?`${fmt(brecha24)} pp`:'—';
+
+const bNS=(ipvNueva(2024)&&ipvSec(2024))?ipvNueva(2024)-ipvSec(2024):null;
+$('kpiIpvGen').textContent=pctGen?`+${fmt(pctGen)}%`:'—';
+$('kpiIpvNueva').textContent=pctNueva?`+${fmt(pctNueva)}%`:'—';
+$('kpiBrechaNuevaSec').textContent=bNS!=null?`${fmt(bNS)} pts`:'—';
+$('rentaFrom').textContent=fmtEur(rentaNac(2021));
+$('rentaTo').textContent=fmtEur(rentaNac(2023));
+$('ipvFrom').textContent=fmt(ipvGen(2021));
+$('ipvTo').textContent=fmt(ipvGen(2023));
+
+const pG22=ipvPct(2015,2022,'General'),pN22=ipvPct(2015,2022,'Vivienda nueva');
+$('insight1Text').innerHTML=`La crisis de acceso <strong>no</strong> empieza con la Ley de Vivienda. Entre 2015 y 2022, 
+  la vivienda nueva acumuló un <strong>+${fmt(pN22)}%</strong>, frente al <strong>+${fmt(pG22)}%</strong> del índice general. La renta media por hogar creció de <strong>${fmtEur(rentaNac(2021))}</strong> en 2021 a <strong>${fmtEur(rentaNac(2023))}</strong> en 2023. La regulación de 2023 actuó, por tanto, sobre un mercado que ya llegaba tensionado: no creó la desconexión entre precios e ingresos, pero tampoco resolvió el problema de fondo.`;
+
+const maxEsf=esfuerzoData[0],minEsf=esfuerzoData[esfuerzoData.length-1];
+$('kpiRentaNac').textContent=fmtEur(rentaNac(2023));
+$('kpiMaxEsfuerzo').textContent=maxEsf?.short||'—';
+$('kpiMinEsfuerzo').textContent=minEsf?.short||'—';
+$('insight2Text').innerHTML=`La tensión de acceso no se reparte igual por el territorio. <strong>${maxEsf?.short}</strong> es la comunidad con mayor esfuerzo relativo (ratio ${fmt(maxEsf?.ratio)} puntos). Le siguen <strong>${esfuerzoData[1]?.short}</strong> y <strong>${esfuerzoData[2]?.short}</strong>. La renta disponible en Madrid (${fmtEur(RENTA['Madrid, Comunidad de']?.hogar?.[2023])}) casi dobla la de Extremadura (${fmtEur(RENTA['Extremadura']?.hogar?.[2023])}), mientras los precios divergen aún más. Esto muestra que el problema no depende solo de cuánto sube la vivienda, sino de cuánto margen económico tienen los hogares para absorver estas subidas.`;
+
+$('kpiNuevo24').textContent=nuevoVar(2024)?`+${fmt(nuevoVar(2024))}%`:'—';
+$('kpiExist24').textContent=existVar(2024)?`+${fmt(existVar(2024))}%`:'—';
+$('kpiBrecha24').textContent=brecha24!=null?`${fmt(brecha24)} pp`:'—';
+
+const top3=SCATTER_DATA.filter(d=>d.renta<AVG_RENTA_PERS&&d.ipva>=10).map(d=>d.prov).join(', ');
+$('insight3Text').innerHTML=`<strong>Respuesta breve: hizo ambas cosas, según dónde miremos.</strong> Los datos de 2024 muestran una brecha clara entre contratos existentes y nuevos contratos. Mientras los contratos vigentes crecieron un <strong>+${fmt(existVar(2024))}%</strong>, los nuevos contratos subieron un <strong>+${fmt(nuevoVar(2024))}%</strong>. La diferencia, de <strong>${fmt(brecha24)} puntos</strong>, sugiere que la regulación contuvo mejor el alquiler de quienes ya estaban dentro del mercado, pero no evitó que el precio de entrada siguiera tensionándose. La paradoja es esa: más protección para el inquilino existente, pero más dificultad para quien busca acceder a un nuevo contrato.`;
+
+// Conclusion cards
+$('conclusionCards').innerHTML=`
+<div class="card" style="padding:32px 28px"><div style="font-family:var(--serif);font-size:3rem;font-weight:900;color:var(--accent);line-height:1;margin-bottom:16px">1</div><div style="font-family:var(--serif);font-size:1.15rem;font-weight:700;margin-bottom:10px;line-height:1.3">Precios muy por encima de las rentas</div><p style="font-size:0.88rem;color:var(--ink-soft);line-height:1.65">IPV +${fmt(pctGen)}% general y +${fmt(pctNueva)}% vivienda nueva desde 2015, con rentas que crecen mucho más despacio. La brecha de accesibilidad se ha ensanchado estructuralmente.</p></div>
+<div class="card blue" style="padding:32px 28px"><div style="font-family:var(--serif);font-size:3rem;font-weight:900;color:var(--accent2);line-height:1;margin-bottom:16px">2</div><div style="font-family:var(--serif);font-size:1.15rem;font-weight:700;margin-bottom:10px;line-height:1.3">${maxEsf?.short}: el mayor esfuerzo del país</div><p style="font-size:0.88rem;color:var(--ink-soft);line-height:1.65">La desigualdad territorial en acceso a la vivienda es tan pronunciada que ninguna política única puede abordarla. Madrid casi dobla en renta a Extremadura, y los precios divergen aún más.</p></div>
+<div class="card gold" style="padding:32px 28px"><div style="font-family:var(--serif);font-size:3rem;font-weight:900;color:var(--gold);line-height:1;margin-bottom:16px">3</div><div style="font-family:var(--serif);font-size:1.15rem;font-weight:700;margin-bottom:10px;line-height:1.3">La Ley: protección para los actuales, precio mayor de entrada</div><p style="font-size:0.88rem;color:var(--ink-soft);line-height:1.65">Nuevos contratos +${fmt(nuevoVar(2024))}% en 2024 vs existentes +${fmt(existVar(2024))}%. La regulación beneficia a quienes ya tienen contrato pero encarece el mercado para nuevos inquilinos.</p></div>`;
+
+// ============================================================
+// IPV MAIN CHART — 2015–2025
+// ============================================================
+const ipvYears = [2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025];
+
+const ipvSel = $('ipvMainSelect');
+let ipvMainChart = null;
+
+// Rellena el selector con Nacional + CCAA
+Object.keys(RAW_IPV).forEach(k => {
+  if (k === 'Nacional') return;
+
+  const opt = document.createElement('option');
+  opt.value = k;
+  opt.textContent = CCAA_SHORT[k] || k.replace(/^\d+ /,'');
+  ipvSel.appendChild(opt);
+});
+
+function renderIPVMain(key) {
+  const d = RAW_IPV[key] || {};
+  const getVal = (tipo, yr) => safe(d[tipo]?.[yr]);
+
+  if (ipvMainChart) ipvMainChart.destroy();
+
+  ipvMainChart = new Chart($('ipvChart'), {
+    type: 'line',
+    data: {
+      labels: ipvYears,
+      datasets: [
+        {
+            label: 'General',
+            data: ipvYears.map(y => getVal('General', y)),
+            borderColor: '#1A1208',
+            backgroundColor: 'rgba(26,18,8,0.12)',
+            pointBorderColor: '#1A1208',
+            pointBackgroundColor: '#F5F0E8',
+            pointBorderWidth: 2.5,
+            borderWidth: 3,
+            pointRadius: 4,
+            tension: 0.3,
+            fill: false
+        },
+        {
+            label: 'Vivienda nueva',
+            data: ipvYears.map(y => getVal('Vivienda nueva', y)),
+            borderColor: '#C84B1A',
+            backgroundColor: 'rgba(200,75,26,0.16)',
+            pointBorderColor: '#C84B1A',
+            pointBackgroundColor: '#F5F0E8',
+            pointBorderWidth: 2.5,
+            borderWidth: 3,
+            pointRadius: 4,
+            tension: 0.3,
+            fill: true
+        },
+        {
+            label: 'Segunda mano',
+            data: ipvYears.map(y => getVal('Vivienda segunda mano', y)),
+            borderColor: '#2C5F8A',
+            backgroundColor: 'rgba(44,95,138,0.13)',
+            pointBorderColor: '#2C5F8A',
+            pointBackgroundColor: '#F5F0E8',
+            pointBorderWidth: 2.5,
+            borderWidth: 2.5,
+            pointRadius: 4,
+            tension: 0.3,
+            fill: true
+        }
+        ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: true,
+      plugins: {
+        legend: { position: 'top' },
+        tooltip: {
+          callbacks: {
+            label: c => ` ${c.dataset.label}: ${c.parsed.y?.toFixed(1)}`
+          }
+        }
+      },
+      scales: {
+        y: {
+          title: { display: true, text: 'Índice (base 100=2015)' },
+          grid: { color: 'rgba(26,18,8,0.06)' }
+        },
+        x: {
+          grid: { color: 'rgba(26,18,8,0.04)' }
+        }
+      }
+    }
+  });
+}
+
+ipvSel.addEventListener('change', () => renderIPVMain(ipvSel.value));
+renderIPVMain('Nacional');
+
+// ============================================================
+// RENTA NACIONAL
+// ============================================================
+const rentaYrs = [2021, 2022, 2023];
+const rentaVals = rentaYrs.map(y => rentaNac(y));
+
+new Chart($('rentaChart'), {
+  type: 'bar',
+  data: {
+    labels: rentaYrs.map(String),
+    datasets: [{
+      label: 'Renta media por hogar (€)',
+      data: rentaVals,
+      backgroundColor: [
+        'rgba(44,95,138,0.16)',
+        'rgba(44,95,138,0.30)',
+        '#2C5F8A'
+      ],
+      borderColor: '#2C5F8A',
+      borderWidth: 2,
+      borderRadius: 6
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { display: false }
+    },
+    scales: {
+      y: {
+        title: {
+          display: true,
+          text: '€ por hogar/año'
+        },
+        min: 30000,
+        grid: {
+          color: 'rgba(26,18,8,0.06)'
+        }
+      },
+      x: {
+        grid: { display: false }
+      }
+    }
+  }
+});
+
+
+// ============================================================
+// IPVA NACIONAL
+// ============================================================
+new Chart($('ipvaChart'), {
+  type: 'line',
+  data: {
+    labels: ['2021', '2022', '2023', '2024'],
+    datasets: [
+      {
+        label: 'Total',
+        data: [2021, 2022, 2023, 2024].map(totalIdx),
+        borderColor: '#1A1208',
+        backgroundColor: 'transparent',
+        pointBorderColor: '#1A1208',
+        pointBackgroundColor: '#F5F0E8',
+        pointBorderWidth: 2,
+        borderWidth: 2,
+        pointRadius: 5,
+        tension: 0.2
+      },
+      {
+        label: 'Nuevo contrato',
+        data: [2021, 2022, 2023, 2024].map(nuevoIdx),
+        borderColor: '#C84B1A',
+        backgroundColor: 'transparent',
+        pointBorderColor: '#C84B1A',
+        pointBackgroundColor: '#F5F0E8',
+        pointBorderWidth: 2,
+        borderWidth: 2.5,
+        pointRadius: 5,
+        tension: 0.2
+      },
+      {
+        label: 'Contrato existente',
+        data: [2021, 2022, 2023, 2024].map(existIdx),
+        borderColor: '#2C5F8A',
+        backgroundColor: 'transparent',
+        pointBorderColor: '#2C5F8A',
+        pointBackgroundColor: '#F5F0E8',
+        pointBorderWidth: 2,
+        borderWidth: 2,
+        pointRadius: 5,
+        tension: 0.2,
+        borderDash: [5, 3]
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { position: 'top' },
+      tooltip: {
+        callbacks: {
+          label: c => ` ${c.dataset.label}: ${c.parsed.y?.toFixed(1)}`
+        }
+      }
+    },
+    scales: {
+      y: {
+        title: {
+          display: true,
+          text: 'Índice IPVA (base 100=2021)'
+        },
+        min: 108,
+        grid: {
+          color: 'rgba(26,18,8,0.06)'
+        }
+      },
+      x: {
+        grid: { display: false }
+      }
+    }
+  }
+});
+
+
+// ============================================================
+// LOLLIPOP con controles
+// ============================================================
+function renderLollipop(){
+  const container=$('lollipopChart');
+  const topN=parseInt($('lollTopN').value)||0;
+  const order=$('lollOrder').value||'desc';
+  let data=[...esfuerzoData];
+  if(order==='asc')data.reverse();
+  if(topN>0)data=data.slice(0,topN);
+  const W=Math.max(container.clientWidth||700,500);
+  const rowH=38,H=data.length*rowH+80,mL=140,mR=60,mT=30,mB=40,iW=W-mL-mR;
+  const maxR=Math.max(...esfuerzoData.map(d=>d.ratio))*1.05;
+  const xOf=v=>mL+(v/maxR)*iW;
+  let svg=`<svg width="100%" viewBox="0 0 ${W} ${H}" font-family="'DM Sans',sans-serif">`;
+  [0,0.5,1,1.5,2,2.5,3,3.5].map(t=>t*Math.ceil(maxR/3.5/0.5)*0.5).filter(v=>v<=maxR).forEach(v=>{
+    svg+=`<line x1="${xOf(v)}" y1="${mT}" x2="${xOf(v)}" y2="${H-mB}" stroke="rgba(26,18,8,0.07)" stroke-width="1"/>`;
+    svg+=`<text x="${xOf(v)}" y="${H-mB+18}" text-anchor="middle" fill="#4A3F30" font-size="10">${v.toFixed(1)}</text>`;
+  });
+  const xM=xOf(nacRatio());
+  svg+=`<line x1="${xM}" y1="${mT-6}" x2="${xM}" y2="${H-mB}" stroke="#C84B1A" stroke-width="1.5" stroke-dasharray="5,3" opacity="0.7"/>`;
+  svg+=`<text x="${xM+3}" y="${mT-8}" fill="#C84B1A" font-size="9.5" font-weight="700">media nac.</text>`;
+  data.forEach((d,i)=>{
+    const yc=mT+i*rowH+rowH/2,xv=xOf(d.ratio);
+    const color=d.ratio>maxR*0.65?C.red:d.ratio>maxR*0.45?C.gold:C.blue;
+    svg+=`<line x1="${mL}" y1="${yc}" x2="${xv}" y2="${yc}" stroke="${color}" stroke-width="1.5" opacity="0.35"/>`;
+    svg+=`<circle cx="${xv}" cy="${yc}" r="10" fill="${color}" opacity="0.9"/>`;
+    svg+=`<text x="${xv}" y="${yc+4}" text-anchor="middle" fill="white" font-size="8.5" font-weight="700">${d.ratio.toFixed(1)}</text>`;
+    svg+=`<text x="${mL-8}" y="${yc+4}" text-anchor="end" fill="#1A1208" font-size="12" font-weight="${i<3?'700':'400'}">${d.short}</text>`;
+  });
+  svg+=`<text x="${mL+iW/2}" y="${H-6}" text-anchor="middle" fill="#4A3F30" font-size="11">Ratio esfuerzo relativo (IPV 2023 / Renta hogar × 10.000)</text>`;
+  svg+='</svg>';
+  container.innerHTML=svg;
+}
+$('lollTopN').addEventListener('change',renderLollipop);
+$('lollOrder').addEventListener('change',renderLollipop);
+renderLollipop();
+window.addEventListener('resize',renderLollipop);
+
+// RENTA BAR LIST
+const rentaCCAA=Object.entries(CCAA_MAP).map(([k,rk])=>({name:CCAA_SHORT[k],val:safe(RENTA[rk]?.hogar?.[2023])})).filter(x=>x.val).sort((a,b)=>b.val-a.val);
+const maxR2=rentaCCAA[0]?.val||1;
+rentaCCAA.forEach((d,i)=>{
+  const pct=(d.val/maxR2*100).toFixed(1);
+  const bc=['b2','b2','b2','b2','b2','','','','','','','b3','b3','b3','b3','b4','b4'][i]||'';
+  $('rentaBarList').innerHTML+=`<div class="bar-item"><div class="bar-item-label">${d.name}</div><div class="bar-track"><div class="bar-fill ${bc}" style="width:${pct}%"><span class="bar-val">${Math.round(d.val).toLocaleString('es-ES')} €</span></div></div></div>`;
+});
+
+// ============================================================
+// BUBBLE CHART: Feature premiums
+// ============================================================
+function renderFeatureBubble(){
+  const container=$('featureBubbleChart');
+  const tip=$('featureTip');
+  const W=Math.max(container.clientWidth||700,500);
+  const H=320,mL=60,mR=30,mT=40,mB=50,iW=W-mL-mR,iH=H-mT-mB;
+
+  const allDiff=FEATURES.map(f=>f.diff);
+  const minD=Math.min(...allDiff)-80,maxD=Math.max(...allDiff)+60;
+  const xOf=v=>mL+(v-minD)/(maxD-minD)*iW;
+
+  // Y is jittered by prevalence to separate bubbles (beeswarm-ish)
+  // Simple fixed y-positions staggered
+  const yPositions=[0.5,0.35,0.65,0.3,0.7,0.45,0.55,0.4,0.5];
+
+  // Tick values
+  const ticks=[-300,-200,-100,0,100,200,300,400,500,600,700,800].filter(v=>v>=minD&&v<=maxD);
+
+  let svg=`<svg width="100%" viewBox="0 0 ${W} ${H}" font-family="'DM Sans',sans-serif">`;
+
+  // Zero line
+  const x0=xOf(0);
+  svg+=`<line x1="${x0}" y1="${mT}" x2="${x0}" y2="${H-mB}" stroke="rgba(26,18,8,0.18)" stroke-width="1.5" stroke-dasharray="3,3"/>`;
+  svg+=`<text x="${x0}" y="${mT-8}" text-anchor="middle" fill="#4A3F30" font-size="10">0 €/m²</text>`;
+
+  // Grid + labels
+  ticks.forEach(v=>{
+    if(v===0)return;
+    const xv=xOf(v);
+    svg+=`<line x1="${xv}" y1="${mT}" x2="${xv}" y2="${H-mB}" stroke="rgba(26,18,8,0.05)" stroke-width="1"/>`;
+    svg+=`<text x="${xv}" y="${H-mB+18}" text-anchor="middle" fill="#4A3F30" font-size="10">${v>0?'+':''}${v}</text>`;
+  });
+  svg+=`<text x="${mL+iW/2}" y="${H-6}" text-anchor="middle" fill="#4A3F30" font-size="11">Sobreprecio €/m² (con vs sin la característica)</text>`;
+
+  // Background zone label
+  svg+=`<rect x="${mL}" y="${mT}" width="${x0-mL}" height="${iH}" fill="rgba(90,143,74,0.04)" rx="4"/>`;
+  svg+=`<rect x="${x0}" y="${mT}" width="${W-mR-x0}" height="${iH}" fill="rgba(200,75,26,0.03)" rx="4"/>`;
+
+  // Bubbles
+  const circles=[];
+  FEATURES.forEach((f,i)=>{
+    const cx=xOf(f.diff);
+    const cy=mT+iH*yPositions[i];
+    const r=6+f.have*0.32; // radius from prevalence
+    const color=f.diff<0?C.green:f.diff>400?C.red:f.diff>200?C.gold:C.blue;
+    svg+=`<circle cx="${cx}" cy="${cy}" r="${r.toFixed(1)}" fill="${color}" opacity="0.85" style="cursor:pointer;" data-i="${i}"/>`;
+    // Label: short ones only when not crowded
+    const labelY=cy-r-5;
+    svg+=`<text x="${cx}" y="${labelY}" text-anchor="middle" fill="#1A1208" font-size="11" font-weight="600" pointer-events="none">${f.label}</text>`;
+    circles.push({cx,cy,r,i});
+  });
+  svg+='</svg>';
+  container.innerHTML=svg;
+
+  // Tooltip
+  container.querySelectorAll('circle[data-i]').forEach(el=>{
+    el.addEventListener('mouseenter',e=>{
+      const f=FEATURES[+el.dataset.i];
+      const sign=f.diff>0?'+':'';
+      tip.innerHTML=`<strong>${f.label}</strong><br>Sobreprecio: ${sign}${f.diff} €/m² (${sign}${f.pct}%)<br>Prevalencia: ${f.have}% de anuncios`;
+      tip.style.opacity='1';
+    });
+    el.addEventListener('mousemove',e=>{
+      const rect=container.getBoundingClientRect();
+      tip.style.left=(e.clientX-rect.left+12)+'px';
+      tip.style.top=(e.clientY-rect.top-40)+'px';
+    });
+    el.addEventListener('mouseleave',()=>tip.style.opacity='0');
+  });
+}
+renderFeatureBubble();
+window.addEventListener('resize',renderFeatureBubble);
+
+// ============================================================
+// SCATTER: Type of house — price vs volume
+// ============================================================
+new Chart($('typeScatter'),{
+  type:'bubble',
+  data:{datasets:[{
+    label:'Tipo de vivienda',
+    data:TYPES.map((t,i)=>({x:t.m2,y:t.n,r:Math.max(7,Math.sqrt(t.n)/5),label:t.label})),
+    backgroundColor:TYPES.map((t,i)=>[C.red,'rgba(200,75,26,0.7)','rgba(200,75,26,0.55)',C.gold,'rgba(212,168,50,0.7)',C.blue,'rgba(44,95,138,0.6)','rgba(44,95,138,0.45)','rgba(44,95,138,0.3)'][i]),
+    borderColor:'rgba(26,18,8,0.1)',borderWidth:1,
+  }]},
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{
+      legend:{display:false},
+      tooltip:{callbacks:{
+        label:ctx=>{const d=TYPES[ctx.dataIndex];return[` ${d.label}`,' ',` Precio: ${d.m2.toLocaleString('es-ES')} €/m²`,` Anuncios: ${d.n.toLocaleString('es-ES')}`];}
+      }}
+    },
+    scales:{
+      x:{title:{display:true,text:'Precio mediano €/m²'},min:400,max:2100,grid:{color:'rgba(26,18,8,0.05)'}},
+      y:{title:{display:true,text:'Nº de anuncios'},min:0,max:1400,grid:{color:'rgba(26,18,8,0.05)'}}
+    }
+  }
+});
+
+// ============================================================
+// WAFFLE: Province distribution
+// ============================================================
+function renderWaffle(){
+  const container=$('waffleChart');
+  const dist=[{color:C.red,n:65},{color:C.gold,n:20},{color:C.blue,n:15}];
+  let html='';
+  dist.forEach(d=>{
+    for(let i=0;i<d.n;i++){
+      html+=`<div class="waffle-cell" style="background:${d.color};opacity:0.85;"></div>`;
+    }
+  });
+  container.innerHTML=html;
+}
+renderWaffle();
+
+// ============================================================
+// SCATTER: IPVA vs Renta per capita — SVG custom
+// ============================================================
+function renderScatter(){
+  const container=$('scatterChart');
+  const tip=$('scatterTip');
+  const W=Math.max(container.clientWidth||720,500);
+  const H=420,mL=70,mR=30,mT=40,mB=60,iW=W-mL-mR,iH=H-mT-mB;
+
+  const xs=SCATTER_DATA.map(d=>d.renta);
+  const ys=SCATTER_DATA.map(d=>d.ipva);
+  const xMin=10800,xMax=19500,yMin=3,yMax=13.5;
+  const xOf=v=>mL+(v-xMin)/(xMax-xMin)*iW;
+  const yOf=v=>mT+(1-(v-yMin)/(yMax-yMin))*iH;
+
+  const xTicks=[11000,12000,13000,14000,15000,16000,17000,18000,19000];
+  const yTicks=[4,5,6,7,8,9,10,11,12,13];
+
+  let svg=`<svg width="100%" viewBox="0 0 ${W} ${H}" font-family="'DM Sans',sans-serif">`;
+
+  // Grid
+  xTicks.forEach(v=>{
+    const xv=xOf(v);
+    svg+=`<line x1="${xv}" y1="${mT}" x2="${xv}" y2="${H-mB}" stroke="rgba(26,18,8,0.06)" stroke-width="1"/>`;
+    svg+=`<text x="${xv}" y="${H-mB+18}" text-anchor="middle" fill="#4A3F30" font-size="10">${(v/1000).toFixed(0)}k€</text>`;
+  });
+  yTicks.forEach(v=>{
+    const yv=yOf(v);
+    svg+=`<line x1="${mL}" y1="${yv}" x2="${W-mR}" y2="${yv}" stroke="rgba(26,18,8,0.06)" stroke-width="1"/>`;
+    svg+=`<text x="${mL-6}" y="${yv+4}" text-anchor="end" fill="#4A3F30" font-size="10">${v}%</text>`;
+  });
+
+  // Axis labels
+  svg+=`<text x="${mL+iW/2}" y="${H-4}" text-anchor="middle" fill="#4A3F30" font-size="11" font-weight="600">Renta neta media por persona 2023 (€)</text>`;
+  svg+=`<text x="14" y="${mT+iH/2}" text-anchor="middle" fill="#4A3F30" font-size="11" font-weight="600" transform="rotate(-90,14,${mT+iH/2})">Variación IPVA nuevo contrato 2024 (%)</text>`;
+
+  // Reference lines
+  const xAvg=xOf(AVG_RENTA_PERS),yAvg=yOf(AVG_IPVA);
+  svg+=`<line x1="${xAvg}" y1="${mT}" x2="${xAvg}" y2="${H-mB}" stroke="rgba(26,18,8,0.35)" stroke-width="1" stroke-dasharray="6,4"/>`;
+  svg+=`<text x="${xAvg+4}" y="${mT+14}" fill="#4A3F30" font-size="9.5" font-weight="700">Renta media ES</text>`;
+  svg+=`<line x1="${mL}" y1="${yAvg}" x2="${W-mR}" y2="${yAvg}" stroke="rgba(26,18,8,0.2)" stroke-width="1" stroke-dasharray="4,4"/>`;
+
+  // Quadrant labels (subtle)
+  svg+=`<text x="${mL+8}" y="${mT+22}" fill="rgba(200,75,26,0.5)" font-size="10" font-weight="700">Alta presión · Renta baja</text>`;
+  svg+=`<text x="${mL+8}" y="${H-mB-10}" fill="rgba(44,95,138,0.4)" font-size="10">Baja presión · Renta baja</text>`;
+  svg+=`<text x="${xAvg+10}" y="${mT+22}" fill="rgba(44,95,138,0.4)" font-size="10">Alta presión · Renta alta</text>`;
+
+  // Highlight zones
+  svg+=`<rect x="${mL}" y="${mT}" width="${xAvg-mL}" height="${yAvg-mT}" fill="rgba(200,75,26,0.04)" rx="4"/>`;
+
+  // Points
+    const selectedProv = $('scatterProvSelect')?.value || '__all__';
+
+    let dataToDraw;
+
+    if (selectedProv === '__all__') {
+    dataToDraw = SCATTER_DATA;
+    } else if (selectedProv === '__top_left__') {
+    dataToDraw = SCATTER_DATA.filter(d =>
+        d.renta < AVG_RENTA_PERS && d.ipva > AVG_IPVA
+    );
+    } else {
+    dataToDraw = SCATTER_DATA.filter(d => d.prov === selectedProv);
+    }
+
+    dataToDraw.forEach((d,i)=>{
+    const cx=xOf(d.renta),cy=yOf(d.ipva);
+    const selectedProv = $('scatterProvSelect')?.value || '__all__';
+    const isSelected = selectedProv !== '__all__' && d.prov === selectedProv;
+    const highlight = d.renta < AVG_RENTA_PERS && d.ipva >= 10;
+    const color = highlight ? C.red : d.renta >= AVG_RENTA_PERS && d.ipva >= AVG_IPVA ? C.gold : C.blue;
+    const r = isSelected ? 9 : highlight ? 7 : 5.5;
+    const opacity = isSelected ? 1 : highlight ? 0.9 : 0.7;
+    svg+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${color}" opacity="${opacity}" style="cursor:pointer;" data-prov="${d.prov}" data-ipva="${d.ipva}" data-renta="${d.renta.toLocaleString('es-ES')}"/>`;
+    // Labels for highlighted and notable
+    const labeled = ['Valencia','Málaga','Alicante','Madrid','Barcelona','Jaén','Huelva','Baleares'];
+    const isTopLeftMode = selectedProv === '__top_left__';
+
+    if (labeled.includes(d.prov) || isSelected || isTopLeftMode) {
+    const anchor = d.renta > 16000 ? 'end' : 'start';
+    const dx = d.renta > 16000 ? -9 : 9;
+
+    svg += `<text x="${cx + dx}" y="${cy + 4}" text-anchor="${anchor}" fill="${color}" font-size="11" font-weight="${highlight ? '700' : '500'}">${d.prov}</text>`;
+    }
+  });
+  svg+='</svg>';
+  container.innerHTML=svg;
+
+  // Tooltip
+  container.querySelectorAll('circle[data-prov]').forEach(el=>{
+    el.addEventListener('mouseenter',()=>{
+      tip.innerHTML=`<strong>${el.dataset.prov}</strong><br>Renta: ${el.dataset.renta}€<br>Alquiler nuevo: +${el.dataset.ipva}%`;
+      tip.style.opacity='1';
+    });
+    el.addEventListener('mousemove',e=>{
+      const rect=container.getBoundingClientRect();
+      tip.style.left=(e.clientX-rect.left+14)+'px';
+      tip.style.top=(e.clientY-rect.top-44)+'px';
+    });
+    el.addEventListener('mouseleave',()=>tip.style.opacity='0');
+  });
+}
+// Selector de provincias para el scatter
+const scatterProvSelect = $('scatterProvSelect');
+
+if (scatterProvSelect) {
+  SCATTER_DATA
+    .map(d => d.prov)
+    .sort((a, b) => a.localeCompare(b, 'es'))
+    .forEach(prov => {
+      const opt = document.createElement('option');
+      opt.value = prov;
+      opt.textContent = prov;
+      scatterProvSelect.appendChild(opt);
+    });
+
+  scatterProvSelect.addEventListener('change', renderScatter);
+}
+
+renderScatter();
+window.addEventListener('resize',renderScatter);
+
+// ============================================================
+// SLOPE CHART — IPVA VARIACIÓN ANUAL
+// ============================================================
+new Chart($('slopeChart'), {
+  type: 'line',
+  data: {
+    labels: ['2021', '2022', '2023', '2024'],
+    datasets: [
+      {
+        label: 'Nuevo contrato',
+        data: [2021, 2022, 2023, 2024].map(nuevoVar),
+        borderColor: '#C84B1A',
+        backgroundColor: '#C84B1A',
+        pointBackgroundColor: '#C84B1A',
+        pointBorderColor: '#C84B1A',
+        borderWidth: 3,
+        pointRadius: 5,
+        pointHoverRadius: 6,
+        tension: 0.25
+      },
+      {
+        label: 'Contrato existente',
+        data: [2021, 2022, 2023, 2024].map(existVar),
+        borderColor: '#2C5F8A',
+        backgroundColor: '#2C5F8A',
+        pointBackgroundColor: '#2C5F8A',
+        pointBorderColor: '#2C5F8A',
+        borderWidth: 2.5,
+        pointRadius: 5,
+        pointHoverRadius: 6,
+        tension: 0.25
+      },
+      {
+        label: 'Total',
+        data: [2021, 2022, 2023, 2024].map(totalVar),
+        borderColor: '#1A1208',
+        backgroundColor: '#1A1208',
+        pointBackgroundColor: '#1A1208',
+        pointBorderColor: '#1A1208',
+        borderWidth: 2.5,
+        pointRadius: 5,
+        pointHoverRadius: 6,
+        tension: 0.25
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    layout: {
+      padding: {
+        top: 20,
+        right: 24,
+        bottom: 8,
+        left: 8
+      }
+    },
+    plugins: {
+      legend: {
+        position: 'bottom',
+        labels: {
+          usePointStyle: true,
+          pointStyle: 'circle',
+          boxWidth: 8,
+          padding: 18
+        }
+      },
+      tooltip: {
+        callbacks: {
+          label: c => ` ${c.dataset.label}: +${c.parsed.y.toFixed(1)}%`
+        }
+      }
+    },
+    scales: {
+      y: {
+        min: 0,
+        max: 10,
+        ticks: {
+          stepSize: 2,
+          callback: v => v + '%'
+        },
+        grid: {
+          color: 'rgba(26,18,8,0.07)'
+        },
+        title: {
+          display: true,
+          text: 'Variación anual (%)'
+        }
+      },
+      x: {
+        grid: {
+          display: false
+        }
+      }
+    }
+  },
+  plugins: [{
+    id: 'leyMarker',
+    afterDatasetsDraw(chart) {
+      const { ctx, chartArea, scales } = chart;
+      const x2022 = scales.x.getPixelForValue('2022');
+      const x2023 = scales.x.getPixelForValue('2023');
+      const x = (x2022 + x2023) / 2;
+
+      ctx.save();
+      ctx.strokeStyle = 'rgba(200,75,26,0.45)';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(x, chartArea.top);
+      ctx.lineTo(x, chartArea.bottom);
+      ctx.stroke();
+
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#C84B1A';
+      ctx.font = '700 11px DM Sans';
+      ctx.textAlign = 'center';
+      ctx.fillText('Ley 2023', x, chartArea.top - 8);
+      ctx.restore();
+    }
+  }]
+});
+
+
+// IPV CCAA
+const ccaaSel=$('ccaaSelect');
+Object.keys(RAW_IPV).filter(k=>k!=='Nacional').forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=CCAA_SHORT[k]||k.replace(/^\d+ /,'');if(k==='13 Madrid, Comunidad de')o.selected=true;ccaaSel.appendChild(o);});
+let ccaaChart=null;
+function renderCCAAChart(key){
+  const d=RAW_IPV[key]||{},yrs=[2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025];
+  if(ccaaChart)ccaaChart.destroy();
+  ccaaChart=new Chart($('ipvCCAAChart'),{type:'line',data:{labels:yrs,datasets:[
+    {label:'General',data:yrs.map(y=>safe(d['General']?.[y])),borderColor:C.ink,backgroundColor:'transparent',borderWidth:2.5,pointRadius:3,tension:0.3},
+    {label:'Vivienda nueva',data:yrs.map(y=>safe(d['Vivienda nueva']?.[y])),borderColor:C.red,fill:false,borderWidth:2.5,pointRadius:3,tension:0.3},
+    {label:'Segunda mano',data:yrs.map(y=>safe(d['Vivienda segunda mano']?.[y])),borderColor:C.blue,fill:false,borderWidth:2,pointRadius:3,tension:0.3,borderDash:[5,3]}
+  ]},options:{responsive:true,maintainAspectRatio:true,plugins:{legend:{position:'top'}},scales:{y:{title:{display:true,text:'Índice (base 100=2015)'},grid:{color:'rgba(26,18,8,0.05)'}},x:{grid:{display:false}}}}});
+}
+ccaaSel.addEventListener('change',()=>renderCCAAChart(ccaaSel.value));
+renderCCAAChart('13 Madrid, Comunidad de');
+
+
+</script>
+</body>
+</html>
